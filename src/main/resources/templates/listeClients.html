@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{template}">
+<div layout:fragment="content">
+    <h2 class="text-center mb-4">Liste des Clients</h2>
+
+    <!-- Formulaire de recherche -->
+    <form th:action="@{/clients/list}" method="get" class="d-flex mb-3">
+        <input type="text" name="keyword" th:value="${keyword}" class="form-control me-2"
+               placeholder="Rechercher un client...">
+        <button type="submit" class="btn btn-primary">Rechercher</button>
+    </form>
+
+    <!-- Tableau des clients -->
+    <table class="table table-striped table-bordered shadow-sm">
+        <thead class="table-dark">
+        <tr>
+            <th>Référence</th>
+            <th>Nom</th>
+            <th>Prénom</th>
+            <th>Email</th>
+            <th>Ville</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="client : ${listeClients}">
+            <td th:text="${client.reference}"></td>
+            <td th:text="${client.nom}"></td>
+            <td th:text="${client.prenom}"></td>
+            <td th:text="${client.email}"></td>
+            <td th:text="${client.ville}"></td>
+            <td>
+                <a th:href="@{/clients/edit/{id}(id=${client.reference})}"
+                   class="btn btn-sm btn-warning me-1">Modifier</a>
+                <a th:href="@{/clients/delete/{id}(id=${client.reference}, page=${currentPage}, keyword=${keyword})}"
+                   class="btn btn-sm btn-danger"
+                   onclick="return confirm('Confirmer la suppression ?');">Supprimer</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div class="d-flex justify-content-center mt-3" th:if="${totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                <a class="page-link"
+                   th:href="@{/clients/list(page=${i}, keyword=${keyword})}"
+                   th:text="${i + 1}"
+                   th:classappend="${i} == ${currentPage} ? 'active bg-primary text-white' : ''">
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div th:if="${#lists.isEmpty(listeClients)}" class="alert alert-info mt-3">
+        Aucun client trouvé.
+    </div>
+
+    <div class="text-center mt-4">
+        <a th:href="@{/clients/add}" class="btn btn-success">+ Ajouter un client</a>
+    </div>
+</div>
+</html>
